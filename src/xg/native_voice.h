@@ -1,4 +1,4 @@
-﻿// license:BSD-3-Clause
+// license:BSD-3-Clause
 //
 // 音色の記録（ROM の 84 バイト）から、SWP30 のスロットのレジスタを組み立てる。
 // **firmware を走らせずに音を出す**ための最初の部品（doc/native-engine.md の段 2）。
@@ -2040,17 +2040,18 @@ inline slot_regs drum_note(const u8 *rom, const u8 *rec, int att,
 	slot_regs r;
 	if (!rom || !rec)
 		return r;
+	const int r_lvl = drum_rec_idx(rec, 12, reso) >> 2;
 	{
 		// **共振が浅いと切る高さは 0x7C0 で頭打ち**（旋律と同じ。6.167）
 		int c0 = int(rd16(rom, CUTOFF_TAB + u32(drum_cut_idx(rec, cut)) * 2) & 0x7ff);
-		if ((rec[12] >> 2) < 4 && c0 > CUTOFF_MAX)
+		if (r_lvl < 4 && c0 > CUTOFF_MAX)
 			c0 = CUTOFF_MAX;
 		r.set(0x00, u16(0x1000 | u16(c0)));
 	}
 	r.set(0x01, 0xffff);
 	r.set(0x02, filter2_reg(rec[20]));
 	r.set(0x03, d.post);
-	r.set(0x04, u16(u16(drum_rec_idx(rec, 12, reso) >> 2) << 11));
+	r.set(0x04, u16(u16(r_lvl) << 11));
 	r.set(0x05, d.lfo_amp);
 	// **速さの表は 2 倍しない**（旋律は rate_scale で 2 倍する）
 	{
